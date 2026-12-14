@@ -14,11 +14,11 @@ from categories.serializers import (
 )
 
 # Replace this with your existing owner permission class.
-from accounts.permissions import IsOwner
+from accounts.permissions import IsCanteenOwner
 
 
 class PostCategoryView(APIView):
-    permission_classes = [IsOwner]
+    permission_classes = [IsCanteenOwner]
 
     def post(self, request):
         serializer = PostCategorySerializer(data=request.data)
@@ -72,7 +72,7 @@ class GetCategoryByIdView(APIView):
 
 
 class PutCategoryView(APIView):
-    permission_classes = [IsOwner]
+    permission_classes = [IsCanteenOwner]
 
     def put(self, request, id):
         category = Category.objects.filter(
@@ -104,7 +104,7 @@ class PutCategoryView(APIView):
 
 
 class DeleteCategoryView(APIView):
-    permission_classes = [IsOwner]
+    permission_classes = [IsCanteenOwner]
 
     def delete(self, request, id):
         category = Category.objects.filter(
