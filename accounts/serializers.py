@@ -129,3 +129,64 @@ class AuthMeResponseSerializer(serializers.ModelSerializer):
         ]
 
         return RoleResponseSerializer(roles, many=True).data
+
+
+
+from rest_framework import serializers
+from accounts.models import User
+
+
+class UserProfileSerializer(serializers.ModelSerializer):
+
+    class Meta:
+        model = User
+        fields = [
+            "id",
+            "name",
+            "email",
+            "phone",
+            "is_active",
+            "created_at",
+        ]
+        read_only_fields = [
+            "id",
+            "is_active",
+            "created_at",
+        ]
+
+
+class UserProfileUpdateSerializer(serializers.ModelSerializer):
+
+    class Meta:
+        model = User
+        fields = [
+            "name",
+            "email",
+            "phone",
+        ]
+
+
+class UserOrderSerializer(serializers.Serializer):
+
+    id = serializers.IntegerField()
+    user_id = serializers.IntegerField()
+    total_items = serializers.IntegerField()
+    total_amount = serializers.DecimalField(
+        max_digits=12,
+        decimal_places=2
+    )
+    status = serializers.CharField()
+    created_at = serializers.DateTimeField()
+
+
+class UserPaymentSerializer(serializers.Serializer):
+
+    id = serializers.IntegerField()
+    name = serializers.CharField()
+    email = serializers.EmailField()
+    phone = serializers.CharField(allow_null=True)
+    is_active = serializers.BooleanField()
+    order_id = serializers.IntegerField()
+    transaction_id = serializers.CharField(allow_null=True)
+    payment_method = serializers.CharField(allow_null=True)
+    status = serializers.CharField()

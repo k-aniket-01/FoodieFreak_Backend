@@ -436,3 +436,160 @@ class ResetPasswordView(APIView):
         user.save(update_fields=["password"])
 
         return Response(True)
+
+
+from django.db import transaction
+
+from rest_framework.views import APIView
+from rest_framework.response import Response
+from rest_framework.permissions import IsAuthenticated
+from rest_framework import status
+
+from accounts.models import User
+from orders.models import Order
+from payments.models import Payment
+
+from accounts.serializers import (
+    UserProfileSerializer,
+    UserProfileUpdateSerializer,
+    UserOrderSerializer,
+    UserPaymentSerializer,
+)
+
+
+class GetUserProfileAPIView(APIView):
+
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+
+        user = request.user
+
+        serializer = UserProfileSerializer(user)
+
+        return Response(
+            serializer.data,
+            status=status.HTTP_200_OK
+        )
+        
+
+class UpdateUserProfileAPIView(APIView):
+
+    permission_classes = [IsAuthenticated]
+
+    def put(self, request):
+
+        user = request.user
+
+        serializer = UserProfileUpdateSerializer(
+            user,
+            data=request.data,
+            partial=True
+        )
+
+        serializer.is_valid(raise_exception=True)
+
+        serializer.save()
+
+        response = UserProfileSerializer(user)
+
+        return Response(
+            response.data,
+            status=status.HTTP_200_OK
+        )
+        
+
+class DeleteUserProfileAPIView(APIView):
+
+    permission_classes = [IsAuthenticated]
+
+    def delete(self, request):
+
+        user = request.user
+
+        user.is_active = False
+
+        user.save(update_fields=["is_active"])
+
+        return Response(
+            {
+                "message": "User profile deleted successfully"
+            },
+            status=status.HTTP_200_OK
+        )
+        
+
+class GetUserOrdersAPIView(APIView):
+
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+
+        user = request.user
+
+        orders = Order.objects.filter(
+            user_id=user.id
+        ).order_by("-created_at")
+
+        order_serializer = UserOrderSerializer(
+            orders,
+            many=True
+        )
+
+        response_data = {
+            "id": user.id,
+            "name": user.name,
+            "email": user.email,
+            "phone": user.phone,
+            "is_active": user.is_active,
+            "created_at": user.created_at,
+            "orders": order_serializer.data
+        }
+
+        return Response(
+            response_data,
+            status=status.HTTP_200_OK
+        )
+        
+
+class GetUserPaymentsAPIView(APIView):
+
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+
+        user = request.user
+
+        payments = Payment.objects.filter(
+            order__user_id=user.id
+        ).select_related(
+            "order"
+        ).order_by("-created_at")
+
+        response_data = []
+
+        for payment in payments:
+
+            response_data.append({
+                "id": user.id,
+                "name": user.name,
+                "email": user.email,
+                "phone": user.phone,
+                "is_active": user.is_active,
+                "order_id": payment.order_id,
+                "transaction_id": payment.gateway_payment_id,
+                "payment_method": payment.payment_method,
+                "status": payment.status,
+            })
+
+        serializer = UserPaymentSerializer(
+            response_data,
+            many=True
+        )
+
+        return Response(
+            serializer.data,
+            status=status.HTTP_200_OK
+        )
+        
+        
