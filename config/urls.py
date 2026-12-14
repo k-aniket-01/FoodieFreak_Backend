@@ -27,4 +27,5 @@ urlpatterns = [
     path("", include("categories.urls")),
     path("", include("daily_menu.urls")),
     path("", include("food_items.urls")),
+    path("", include("orders.urls")),
 ]
