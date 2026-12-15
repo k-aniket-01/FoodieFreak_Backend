@@ -66,24 +66,20 @@ def payment_pagination(queryset, page, per_page):
 #         response_payload=response_payload,
 #     )
 
-
 def payment_event(
     event_type,
     payment=None,
-    payment_id=None,
     event_status=None,
     request_payload=None,
     response_payload=None,
 ):
     return PaymentEvent.objects.create(
         payment=payment,
-        payment_id=payment_id,
         event_type=event_type,
         status=event_status,
         request_payload=request_payload,
         response_payload=response_payload,
     )
-
 
 def verify_webhook_signature(request, signature):
     raw_body = request.body.decode("utf-8")

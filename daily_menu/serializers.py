@@ -31,6 +31,20 @@ class DailyMenuHistorySerializer(serializers.Serializer):
     is_available = serializers.BooleanField(required=False, allow_null=True)
     pagination = serializers.DictField(required=False, allow_null=True)
 
+class FoodItemSerializer(serializers.Serializer):
+    id = serializers.IntegerField()
+    name = serializers.CharField()
+    description = serializers.CharField(
+        required=False,
+        allow_null=True
+    )
+    price = serializers.IntegerField(
+        required=False,
+        allow_null=True
+    )
+    is_available = serializers.BooleanField()
+    is_active = serializers.BooleanField()
+    category_id = serializers.IntegerField()
 
 class DailyMenuResponseSerializer(serializers.Serializer):
     id = serializers.IntegerField()
@@ -38,4 +52,4 @@ class DailyMenuResponseSerializer(serializers.Serializer):
     food_item_id = serializers.IntegerField()
     available_qty = serializers.IntegerField(allow_null=True)
     is_available = serializers.BooleanField()
-    food_item = serializers.PrimaryKeyRelatedField(read_only=True)
+    food_item = FoodItemSerializer()
