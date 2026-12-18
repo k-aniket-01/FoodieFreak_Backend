@@ -17,7 +17,7 @@ class DailyMenu(models.Model):
 
     menu_date = models.DateField(null=True, blank=True)
     available_qty = models.IntegerField(null=True, blank=True)
-    is_available = models.BooleanField(null=True, blank=True)
+    is_available = models.BooleanField(null=True, blank=True, default=True)
 
     class Meta:
         managed = False

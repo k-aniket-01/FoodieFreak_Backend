@@ -541,8 +541,14 @@ class CreateRefundView(APIView):
 
         try:
             with transaction.atomic():
+                # payment = (
+                #     Payment.objects.select_for_update()
+                #     .select_related("order")
+                #     .filter(id=data["payment_id"])
+                #     .first()
+                # )
                 payment = (
-                    Payment.objects.select_for_update()
+                    Payment.objects.select_for_update(of=("self",))
                     .select_related("order")
                     .filter(id=data["payment_id"])
                     .first()

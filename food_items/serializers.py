@@ -10,8 +10,8 @@ class FoodItemRequestSerializer(serializers.Serializer):
         allow_blank=True
     )
     price = serializers.IntegerField(
-        required=False,
-        allow_null=True,
+        required=True,
+        allow_null=False,
         min_value=0
     )
     category_id = serializers.IntegerField()

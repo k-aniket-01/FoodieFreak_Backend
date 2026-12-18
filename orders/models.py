@@ -1,4 +1,5 @@
 
+from django.utils import timezone
 from django.db import models
 from accounts.models import User
 from food_items.models import FoodItem
@@ -32,7 +33,7 @@ class Order(models.Model):
     )
 
     total_items = models.IntegerField(null=True, blank=True)
-    created_at = models.DateTimeField(null=True, blank=True)
+    created_at = models.DateTimeField(default=timezone.now, )
 
     class Meta:
         managed = False

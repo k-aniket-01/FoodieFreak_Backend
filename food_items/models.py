@@ -18,8 +18,8 @@ class FoodItem(models.Model):
         related_name="food_items",
     )
 
-    is_active = models.BooleanField(null=True, blank=True)
-    is_available = models.BooleanField(null=True, blank=True)
+    is_active = models.BooleanField(null=True, blank=True, default=True)
+    is_available = models.BooleanField(null=True, blank=True, default=True)
 
     class Meta:
         managed = False
