@@ -626,7 +626,7 @@
                 </div>
 
                 <div class="main-kpi-value">
-                    {{ summery.total_customers or 0 }}
+                    {{ summery.total_customers|default:0 }}
                 </div>
 
                 <div class="main-kpi-description">
@@ -647,7 +647,7 @@
             <div class="kpi-card">
 
                 <div class="kpi-value">
-                    {{ summery.active_customers or 0 }}
+                    {{ summery.active_customers|default:0 }}
                 </div>
 
                 <div class="kpi-label">
@@ -662,7 +662,7 @@
             <div class="kpi-card">
 
                 <div class="kpi-value">
-                    {{ summery.customer_with_orders or 0 }}
+                    {{ summery.customer_with_orders|default:0 }}
                 </div>
 
                 <div class="kpi-label">
@@ -677,7 +677,7 @@
             <div class="kpi-card">
 
                 <div class="kpi-value">
-                    {{ summery.customer_wout_orders or 0 }}
+                    {{ summery.customer_wout_orders|default:0 }}
                 </div>
 
                 <div class="kpi-label">
@@ -692,7 +692,7 @@
             <div class="kpi-card">
 
                 <div class="kpi-value">
-                    {{ summery.total_orders or 0 }}
+                    {{ summery.total_orders|default:0 }}
                 </div>
 
                 <div class="kpi-label">
@@ -707,7 +707,7 @@
             <div class="kpi-card">
 
                 <div class="kpi-value">
-                    {{ summery.avg_orders or 0 }}
+                    {{ summery.avg_orders|default:0 }}
                 </div>
 
                 <div class="kpi-label">
@@ -722,7 +722,7 @@
             <div class="kpi-card">
 
                 <div class="kpi-value">
-                    ₹{{ "%.2f"|format(summery.total_spendings or 0) }}
+                    ₹{{ summery.total_spendings|default:0|floatformat:2 }}
                 </div>
 
                 <div class="kpi-label">
@@ -769,13 +769,10 @@
 
                         <span class="activity-count">
 
-                            {{ summery.active_customers or 0 }}
+                            {{ summery.active_customers|default:0 }}
 
                             {% if summery.total_customers %}
-                                ({{ "%.1f"|format(
-                                    summery.active_customers /
-                                    summery.total_customers * 100
-                                ) }}%)
+                                ({{ summery.active_customer_percentage|default:0|floatformat:1 }}%)
                             {% endif %}
 
                         </span>
@@ -787,12 +784,7 @@
                         <div
                             class="bar active-bar"
                             style="width:
-                            {% if summery.total_customers %}
-                                {{ summery.active_customers /
-                                   summery.total_customers * 100 }}%
-                            {% else %}
-                                0%
-                            {% endif %}
+                            {{ summery.active_customer_percentage|default:0 }}%
                             ">
                         </div>
 
@@ -813,13 +805,10 @@
 
                         <span class="activity-count">
 
-                            {{ summery.customer_with_orders or 0 }}
+                            {{ summery.customer_with_orders|default:0 }}
 
                             {% if summery.total_customers %}
-                                ({{ "%.1f"|format(
-                                    summery.customer_with_orders /
-                                    summery.total_customers * 100
-                                ) }}%)
+                                ({{ summery.customer_with_orders_percentage|default:0|floatformat:1 }}%)
                             {% endif %}
 
                         </span>
@@ -831,12 +820,7 @@
                         <div
                             class="bar with-orders-bar"
                             style="width:
-                            {% if summery.total_customers %}
-                                {{ summery.customer_with_orders /
-                                   summery.total_customers * 100 }}%
-                            {% else %}
-                                0%
-                            {% endif %}
+                            {{ summery.customer_with_orders_percentage|default:0 }}%
                             ">
                         </div>
 
@@ -857,13 +841,10 @@
 
                         <span class="activity-count">
 
-                            {{ summery.customer_wout_orders or 0 }}
+                            {{ summery.customer_wout_orders|default:0 }}
 
                             {% if summery.total_customers %}
-                                ({{ "%.1f"|format(
-                                    summery.customer_wout_orders /
-                                    summery.total_customers * 100
-                                ) }}%)
+                                ({{ summery.customer_without_orders_percentage|default:0|floatformat:1 }}%)
                             {% endif %}
 
                         </span>
@@ -875,12 +856,7 @@
                         <div
                             class="bar without-orders-bar"
                             style="width:
-                            {% if summery.total_customers %}
-                                {{ summery.customer_wout_orders /
-                                   summery.total_customers * 100 }}%
-                            {% else %}
-                                0%
-                            {% endif %}
+                            {{ summery.customer_without_orders_percentage|default:0 }}%
                             ">
                         </div>
 
@@ -934,7 +910,7 @@
                     <tr>
 
                         <td>
-                            {{ loop.index }}
+                            {{ forloop.counter }}
                         </td>
 
                         <td class="customer-name">
@@ -946,15 +922,15 @@
                         </td>
 
                         <td class="order-count">
-                            {{ customer.total_orders or 0 }}
+                            {{ customer.total_orders|default:0 }}
                         </td>
 
                         <td>
 
-                            {% if customer.total_spent is not none %}
+                            {% if customer.total_spent != None %}
 
                                 <span class="spent">
-                                    ₹{{ "%.2f"|format(customer.total_spent) }}
+                                    ₹{{ customer.total_spent|default:0|floatformat:2 }}
                                 </span>
 
                             {% else %}
@@ -1001,11 +977,7 @@
 
                 {% if customer_growth %}
 
-                    {% set max_growth =
-                        customer_growth
-                        | map(attribute='new_customers')
-                        | max
-                    %}
+                    
 
                     {% for item in customer_growth %}
 
@@ -1028,12 +1000,7 @@
                             <div
                                 class="growth-bar"
                                 style="width:
-                                {% if max_growth %}
-                                    {{ item.new_customers /
-                                       max_growth * 100 }}%
-                                {% else %}
-                                    0%
-                                {% endif %}
+                                {{ item.bar_percentage|default:0 }}%
                                 ">
                             </div>
 
@@ -1090,10 +1057,7 @@
 
                 <tbody>
 
-                    {% set total_growth = customer_growth
-                        | map(attribute='new_customers')
-                        | sum
-                    %}
+                    
 
                     {% for item in customer_growth %}
 
@@ -1109,18 +1073,7 @@
 
                         <td>
 
-                            {% if total_growth %}
-
-                                {{ "%.2f"|format(
-                                    item.new_customers /
-                                    total_growth * 100
-                                ) }}%
-
-                            {% else %}
-
-                                0%
-
-                            {% endif %}
+                            {{ item.contribution_percentage|default:0|floatformat:2 }}%
 
                         </td>
 
@@ -1165,7 +1118,7 @@
                         </span>
 
                         <strong class="summary-value">
-                            {{ summery.total_customers or 0 }}
+                            {{ summery.total_customers|default:0 }}
                         </strong>
 
                     </div>
@@ -1178,7 +1131,7 @@
                         </span>
 
                         <strong class="summary-value">
-                            {{ summery.active_customers or 0 }}
+                            {{ summery.active_customers|default:0 }}
                         </strong>
 
                     </div>
@@ -1191,7 +1144,7 @@
                         </span>
 
                         <strong class="summary-value">
-                            {{ summery.customer_with_orders or 0 }}
+                            {{ summery.customer_with_orders|default:0 }}
                         </strong>
 
                     </div>
@@ -1204,7 +1157,7 @@
                         </span>
 
                         <strong class="summary-value">
-                            {{ summery.customer_wout_orders or 0 }}
+                            {{ summery.customer_wout_orders|default:0 }}
                         </strong>
 
                     </div>
@@ -1217,7 +1170,7 @@
                         </span>
 
                         <strong class="summary-value">
-                            {{ summery.total_orders or 0 }}
+                            {{ summery.total_orders|default:0 }}
                         </strong>
 
                     </div>
@@ -1230,7 +1183,7 @@
                         </span>
 
                         <strong class="summary-value">
-                            {{ "%.2f"|format(summery.avg_orders or 0) }}
+                            {{ summery.avg_orders|default:0|floatformat:2 }}
                         </strong>
 
                     </div>
@@ -1243,7 +1196,7 @@
                         </span>
 
                         <strong class="summary-value">
-                            ₹{{ "%.2f"|format(summery.total_spendings or 0) }}
+                            ₹{{ summery.total_spendings|default:0|floatformat:2 }}
                         </strong>
 
                     </div>
@@ -1259,10 +1212,7 @@
 
                             {% if summery.total_customers %}
 
-                                {{ "%.2f"|format(
-                                    summery.customer_with_orders /
-                                    summery.total_customers * 100
-                                ) }}%
+                                {{ summery.customer_with_orders_percentage|default:0|floatformat:2 }}%
 
                             {% else %}
 

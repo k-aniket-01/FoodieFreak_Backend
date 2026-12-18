@@ -566,7 +566,7 @@
                 </div>
 
                 <div class="main-kpi-value">
-                    {{ total_orders or 0 }}
+                    {{ total_orders|default:0 }}
                 </div>
 
                 <div class="main-kpi-description">
@@ -591,7 +591,7 @@
             <div class="status-card">
 
                 <div class="status-value">
-                    {{ status_summary.pending or 0 }}
+                    {{ status_summary.pending|default:0 }}
                 </div>
 
                 <div class="status-label">
@@ -606,7 +606,7 @@
             <div class="status-card">
 
                 <div class="status-value">
-                    {{ status_summary.preparing or 0 }}
+                    {{ status_summary.preparing|default:0 }}
                 </div>
 
                 <div class="status-label">
@@ -621,7 +621,7 @@
             <div class="status-card">
 
                 <div class="status-value">
-                    {{ status_summary.ready or 0 }}
+                    {{ status_summary.ready|default:0 }}
                 </div>
 
                 <div class="status-label">
@@ -636,7 +636,7 @@
             <div class="status-card">
 
                 <div class="status-value">
-                    {{ status_summary.completed or 0 }}
+                    {{ status_summary.completed|default:0 }}
                 </div>
 
                 <div class="status-label">
@@ -651,7 +651,7 @@
             <div class="status-card">
 
                 <div class="status-value">
-                    {{ status_summary.cancelled or 0 }}
+                    {{ status_summary.cancelled|default:0 }}
                 </div>
 
                 <div class="status-label">
@@ -701,9 +701,7 @@
                             {{ status_summary.pending }}
 
                             {% if total_orders %}
-                                ({{ "%.1f"|format(
-                                    status_summary.pending / total_orders * 100
-                                ) }}%)
+                                ({{ status_summary.pending_percentage|default:0|floatformat:1 }}%)
                             {% endif %}
 
                         </span>
@@ -715,11 +713,7 @@
                         <div
                             class="bar pending"
                             style="width:
-                            {% if total_orders %}
-                                {{ status_summary.pending / total_orders * 100 }}%
-                            {% else %}
-                                0%
-                            {% endif %}
+                            {{ status_summary.pending_percentage|default:0 }}%
                             ">
                         </div>
 
@@ -743,9 +737,7 @@
                             {{ status_summary.preparing }}
 
                             {% if total_orders %}
-                                ({{ "%.1f"|format(
-                                    status_summary.preparing / total_orders * 100
-                                ) }}%)
+                                ({{ status_summary.preparing_percentage|default:0|floatformat:1 }}%)
                             {% endif %}
 
                         </span>
@@ -757,11 +749,7 @@
                         <div
                             class="bar preparing"
                             style="width:
-                            {% if total_orders %}
-                                {{ status_summary.preparing / total_orders * 100 }}%
-                            {% else %}
-                                0%
-                            {% endif %}
+                            {{ status_summary.preparing_percentage|default:0 }}%
                             ">
                         </div>
 
@@ -785,9 +773,7 @@
                             {{ status_summary.ready }}
 
                             {% if total_orders %}
-                                ({{ "%.1f"|format(
-                                    status_summary.ready / total_orders * 100
-                                ) }}%)
+                                ({{ status_summary.ready_percentage|default:0|floatformat:1 }}%)
                             {% endif %}
 
                         </span>
@@ -799,11 +785,7 @@
                         <div
                             class="bar ready"
                             style="width:
-                            {% if total_orders %}
-                                {{ status_summary.ready / total_orders * 100 }}%
-                            {% else %}
-                                0%
-                            {% endif %}
+                            {{ status_summary.ready_percentage|default:0 }}%
                             ">
                         </div>
 
@@ -827,9 +809,7 @@
                             {{ status_summary.completed }}
 
                             {% if total_orders %}
-                                ({{ "%.1f"|format(
-                                    status_summary.completed / total_orders * 100
-                                ) }}%)
+                                ({{ status_summary.completed_percentage|default:0|floatformat:1 }}%)
                             {% endif %}
 
                         </span>
@@ -841,11 +821,7 @@
                         <div
                             class="bar completed"
                             style="width:
-                            {% if total_orders %}
-                                {{ status_summary.completed / total_orders * 100 }}%
-                            {% else %}
-                                0%
-                            {% endif %}
+                            {{ status_summary.completed_percentage|default:0 }}%
                             ">
                         </div>
 
@@ -869,9 +845,7 @@
                             {{ status_summary.cancelled }}
 
                             {% if total_orders %}
-                                ({{ "%.1f"|format(
-                                    status_summary.cancelled / total_orders * 100
-                                ) }}%)
+                                ({{ status_summary.cancelled_percentage|default:0|floatformat:1 }}%)
                             {% endif %}
 
                         </span>
@@ -883,11 +857,7 @@
                         <div
                             class="bar cancelled"
                             style="width:
-                            {% if total_orders %}
-                                {{ status_summary.cancelled / total_orders * 100 }}%
-                            {% else %}
-                                0%
-                            {% endif %}
+                            {{ status_summary.cancelled_percentage|default:0 }}%
                             ">
                         </div>
 
@@ -943,11 +913,7 @@
                             <div
                                 class="trend-bar"
                                 style="width:
-                                {% if total_orders %}
-                                    {{ item.orders / total_orders * 100 }}%
-                                {% else %}
-                                    0%
-                                {% endif %}
+                                {{ item.percentage|default:0 }}%
                                 ">
                             </div>
 
@@ -1012,9 +978,7 @@
 
                                 {% if total_orders %}
 
-                                    {{ "%.2f"|format(
-                                        item.orders / total_orders * 100
-                                    ) }}%
+                                    {{ item.percentage|default:0|floatformat:2 }}%
 
                                 {% else %}
 
@@ -1065,7 +1029,7 @@
                         </span>
 
                         <strong class="summary-value">
-                            {{ total_orders or 0 }}
+                            {{ total_orders|default:0 }}
                         </strong>
 
                     </div>
@@ -1094,11 +1058,7 @@
 
                             {% if total_orders %}
 
-                                {{ "%.2f"|format(
-                                    status_summary.completed
-                                    / total_orders
-                                    * 100
-                                ) }}%
+                                {{ status_summary.completed_percentage|default:0|floatformat:2 }}%
 
                             {% else %}
 
@@ -1121,11 +1081,7 @@
 
                             {% if total_orders %}
 
-                                {{ "%.2f"|format(
-                                    status_summary.cancelled
-                                    / total_orders
-                                    * 100
-                                ) }}%
+                                {{ status_summary.cancelled_percentage|default:0|floatformat:2 }}%
 
                             {% else %}
 

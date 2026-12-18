@@ -1,6 +1,5 @@
-
-from datetime import datetime, time, timedelta
-
+from datetime import datetime, time, timedelta,date
+from rest_framework.exceptions import ValidationError
 from django.db.models import (
     Count, Q, Sum, Avg, OuterRef, Subquery
 )
@@ -183,6 +182,9 @@ class DashboardRevenueView(APIView):
         start_date = params.validated_data.get("start_date")
         end_date = params.validated_data.get("end_date")
         pdf = params.validated_data.get("pdf", False)
+
+        if start_date is None or end_date is None:
+            start_date = end_date = date.today()
 
         # Base successful-payment queryset
         payments = Payment.objects.filter(status="SUCCESS")

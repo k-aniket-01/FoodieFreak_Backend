@@ -1,3 +1,6 @@
+```django
+{% load humanize %}
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -28,9 +31,7 @@
             box-shadow: 0 8px 30px rgba(0, 0, 0, 0.08);
         }
 
-        /* =========================
-           HEADER
-        ========================== */
+        /* HEADER */
 
         .header {
             background: linear-gradient(135deg, #ff6b35, #f43f5e);
@@ -86,9 +87,7 @@
             margin-top: 4px;
         }
 
-        /* =========================
-           CONTENT
-        ========================== */
+        /* CONTENT */
 
         .content {
             padding: 38px 45px;
@@ -109,9 +108,7 @@
             font-size: 14px;
         }
 
-        /* =========================
-           REPORT PERIOD
-        ========================== */
+        /* REPORT PERIOD */
 
         .period-box {
             background: #fff7ed;
@@ -136,9 +133,7 @@
             font-weight: 600;
         }
 
-        /* =========================
-           KPI CARDS
-        ========================== */
+        /* KPI CARDS */
 
         .kpi-grid {
             display: grid;
@@ -186,9 +181,7 @@
             margin-top: 5px;
         }
 
-        /* =========================
-           SECTIONS
-        ========================== */
+        /* SECTIONS */
 
         .section {
             margin-top: 32px;
@@ -212,9 +205,7 @@
             margin-top: 3px;
         }
 
-        /* =========================
-           REVENUE VISUALIZATION
-        ========================== */
+        /* REVENUE VISUALIZATION */
 
         .revenue-chart {
             padding: 20px;
@@ -256,9 +247,7 @@
             border-radius: 10px;
         }
 
-        /* =========================
-           TABLE
-        ========================== */
+        /* TABLE */
 
         table {
             width: 100%;
@@ -294,9 +283,7 @@
             color: #15803d;
         }
 
-        /* =========================
-           SUMMARY
-        ========================== */
+        /* SUMMARY */
 
         .summary-box {
             background: #f9fafb;
@@ -325,9 +312,7 @@
             color: #111827;
         }
 
-        /* =========================
-           FOOTER
-        ========================== */
+        /* FOOTER */
 
         .footer {
             background: #111827;
@@ -343,12 +328,9 @@
             font-weight: bold;
         }
 
-        /* =========================
-           PRINT / PDF
-        ========================== */
+        /* PRINT / PDF */
 
         @media print {
-
             body {
                 background: white;
             }
@@ -460,7 +442,7 @@
                 </div>
 
                 <div class="kpi-value">
-                    ₹{{ "{:,.2f}".format(total_revenue or 0) }}
+                    ₹{{ total_revenue|default:0|floatformat:2|intcomma }}
                 </div>
 
                 <div class="kpi-description">
@@ -477,7 +459,7 @@
                 </div>
 
                 <div class="kpi-value">
-                    {{ total_transactions or 0 }}
+                    {{ total_transactions|default:0 }}
                 </div>
 
                 <div class="kpi-description">
@@ -494,7 +476,7 @@
                 </div>
 
                 <div class="kpi-value">
-                    ₹{{ "{:,.2f}".format(average_order_value or 0) }}
+                    ₹{{ average_order_value|default:0|floatformat:2|intcomma }}
                 </div>
 
                 <div class="kpi-description">
@@ -536,7 +518,7 @@
                             </span>
 
                             <span class="chart-value">
-                                ₹{{ "{:,.2f}".format(item.revenue or 0) }}
+                                ₹{{ item.revenue|default:0|floatformat:2|intcomma }}
                             </span>
 
                         </div>
@@ -545,19 +527,16 @@
 
                             <div
                                 class="bar"
-                                style="
-                                    width:
-                                    {% if total_revenue %}
-                                        {{ (item.revenue / total_revenue * 100) }}%
-                                    {% else %}
-                                        0%
-                                    {% endif %}
-                                ">
+                                style="width: {{ item.percentage|default:0 }}%;">
                             </div>
 
                         </div>
 
                     </div>
+
+                {% empty %}
+
+                    <p>No revenue records available for this period.</p>
 
                 {% endfor %}
 
@@ -612,25 +591,21 @@
                         </td>
 
                         <td class="amount">
-                            ₹{{ "{:,.2f}".format(item.revenue or 0) }}
+                            ₹{{ item.revenue|default:0|floatformat:2|intcomma }}
                         </td>
 
                         <td>
-
-                            {% if item.transactions %}
-
-                                ₹{{ "{:,.2f}".format(
-                                    item.revenue / item.transactions
-                                ) }}
-
-                            {% else %}
-
-                                ₹0.00
-
-                            {% endif %}
-
+                            ₹{{ item.average_transaction|default:0|floatformat:2|intcomma }}
                         </td>
 
+                    </tr>
+
+                {% empty %}
+
+                    <tr>
+                        <td colspan="4" style="text-align: center;">
+                            No revenue records available.
+                        </td>
                     </tr>
 
                 {% endfor %}
@@ -668,7 +643,7 @@
                         <span>Total Revenue Generated</span>
 
                         <strong>
-                            ₹{{ "{:,.2f}".format(total_revenue or 0) }}
+                            ₹{{ total_revenue|default:0|floatformat:2|intcomma }}
                         </strong>
 
                     </div>
@@ -679,7 +654,7 @@
                         <span>Successful Transactions</span>
 
                         <strong>
-                            {{ total_transactions or 0 }}
+                            {{ total_transactions|default:0 }}
                         </strong>
 
                     </div>
@@ -690,7 +665,7 @@
                         <span>Average Order Value</span>
 
                         <strong>
-                            ₹{{ "{:,.2f}".format(average_order_value or 0) }}
+                            ₹{{ average_order_value|default:0|floatformat:2|intcomma }}
                         </strong>
 
                     </div>
@@ -701,7 +676,7 @@
                         <span>Revenue Reporting Days</span>
 
                         <strong>
-                            {{ revenue_by_date | length }}
+                            {{ revenue_by_date|length }}
                         </strong>
 
                     </div>
@@ -735,3 +710,4 @@
 
 </body>
 </html>
+```
